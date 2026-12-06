@@ -1,0 +1,822 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Market Dynamics Framework · 市场动力学研究框架</title>
+<style>
+  :root {
+    --bg: #070c15;
+    --bg-2: #0b1220;
+    --panel: #0e1726;
+    --panel-2: #111d2e;
+    --line: rgba(255, 255, 255, 0.09);
+    --ink: #eaf1fb;
+    --muted: #90a1b8;
+    --dim: #64748b;
+    --teal: #5eead4;
+    --amber: #f5a65b;
+    --blue: #7aa2f7;
+    --danger: #ff8b8b;
+    --mono: "JetBrains Mono", "Cascadia Code", Consolas, monospace;
+    --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", "Microsoft YaHei", "PingFang SC", sans-serif;
+    --serif: Georgia, "Songti SC", "SimSun", serif;
+  }
+
+  * { box-sizing: border-box; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    margin: 0;
+    background:
+      radial-gradient(1000px 600px at 8% -5%, rgba(94, 234, 212, 0.12), transparent 60%),
+      radial-gradient(900px 600px at 100% 0%, rgba(245, 166, 91, 0.10), transparent 55%),
+      var(--bg);
+    color: var(--ink);
+    font-family: var(--sans);
+    line-height: 1.7;
+  }
+
+  a { color: inherit; }
+
+  .shell {
+    display: grid;
+    grid-template-columns: 250px minmax(0, 1fr);
+    min-height: 100vh;
+  }
+
+  .sidebar {
+    position: sticky;
+    top: 0;
+    height: 100vh;
+    padding: 28px 20px;
+    border-right: 1px solid var(--line);
+    background: rgba(7, 12, 21, 0.72);
+    backdrop-filter: blur(12px);
+    overflow-y: auto;
+  }
+
+  .brand {
+    font-family: var(--mono);
+    font-size: 11px;
+    letter-spacing: 0.22em;
+    color: var(--teal);
+    text-transform: uppercase;
+  }
+
+  .brand strong {
+    display: block;
+    margin-top: 8px;
+    color: var(--ink);
+    font-family: var(--serif);
+    font-size: 22px;
+    letter-spacing: 0;
+  }
+
+  .side-note {
+    margin: 18px 0 24px;
+    color: var(--dim);
+    font-size: 12px;
+    line-height: 1.7;
+  }
+
+  nav a {
+    display: block;
+    padding: 7px 10px;
+    margin: 2px 0;
+    border-left: 2px solid transparent;
+    color: var(--muted);
+    font-size: 13px;
+    text-decoration: none;
+    transition: color 0.15s ease, border-color 0.15s ease, background 0.15s ease;
+  }
+
+  nav a:hover {
+    color: var(--ink);
+    border-left-color: var(--teal);
+    background: rgba(94, 234, 212, 0.05);
+  }
+
+  .side-foot {
+    margin-top: 26px;
+    padding-top: 16px;
+    border-top: 1px solid var(--line);
+    color: var(--dim);
+    font-size: 11px;
+    line-height: 1.8;
+  }
+
+  main {
+    width: min(1180px, 100%);
+    padding: 42px 46px 90px;
+  }
+
+  .hero {
+    padding: 8px 0 46px;
+    border-bottom: 1px solid var(--line);
+  }
+
+  .eyebrow {
+    margin: 0 0 16px;
+    color: var(--teal);
+    font-family: var(--mono);
+    font-size: 11px;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+  }
+
+  h1 {
+    margin: 0;
+    font-family: var(--serif);
+    font-size: clamp(38px, 5.4vw, 68px);
+    font-weight: 600;
+    letter-spacing: -0.035em;
+    line-height: 1.06;
+  }
+
+  h1 em {
+    font-style: normal;
+    color: var(--amber);
+  }
+
+  .hero p.lede {
+    max-width: 760px;
+    margin: 22px 0 0;
+    color: var(--muted);
+    font-size: 16px;
+    line-height: 1.9;
+  }
+
+  .chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 24px;
+  }
+
+  .chip {
+    padding: 6px 11px;
+    border: 1px solid rgba(94, 234, 212, 0.28);
+    border-radius: 999px;
+    color: #d8fbf5;
+    font-size: 12px;
+    background: rgba(94, 234, 212, 0.05);
+  }
+
+  .chip.amber {
+    border-color: rgba(245, 166, 91, 0.3);
+    color: #ffe4c4;
+    background: rgba(245, 166, 91, 0.06);
+  }
+
+  section {
+    padding: 46px 0 6px;
+    border-bottom: 1px solid var(--line);
+  }
+
+  section:last-of-type { border-bottom: 0; }
+
+  .sec-head {
+    display: flex;
+    align-items: baseline;
+    gap: 14px;
+    margin-bottom: 8px;
+  }
+
+  .sec-num {
+    color: var(--dim);
+    font-family: var(--mono);
+    font-size: 12px;
+  }
+
+  h2 {
+    margin: 0;
+    font-family: var(--serif);
+    font-size: clamp(25px, 3vw, 34px);
+    font-weight: 600;
+    letter-spacing: -0.02em;
+  }
+
+  .sec-desc {
+    max-width: 800px;
+    margin: 0 0 24px;
+    color: var(--muted);
+    font-size: 14px;
+    line-height: 1.9;
+  }
+
+  .grid-2 {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 14px;
+  }
+
+  .grid-3 {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 14px;
+  }
+
+  .grid-4 {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 12px;
+  }
+
+  .card {
+    padding: 18px 18px 17px;
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    background: linear-gradient(160deg, rgba(17, 29, 46, 0.95), rgba(11, 18, 32, 0.95));
+  }
+
+  .card h3 {
+    margin: 0 0 8px;
+    font-size: 15px;
+    font-weight: 650;
+  }
+
+  .card p {
+    margin: 0;
+    color: var(--muted);
+    font-size: 13px;
+    line-height: 1.8;
+  }
+
+  .card .tag {
+    display: inline-block;
+    margin-bottom: 10px;
+    color: var(--amber);
+    font-family: var(--mono);
+    font-size: 10px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+  }
+
+  .diagram {
+    padding: 20px;
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    background:
+      linear-gradient(rgba(255, 255, 255, 0.025) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(255, 255, 255, 0.025) 1px, transparent 1px),
+      var(--bg-2);
+    background-size: 32px 32px;
+    overflow-x: auto;
+  }
+
+  .pipeline {
+    display: flex;
+    align-items: stretch;
+    gap: 8px;
+    min-width: 860px;
+  }
+
+  .node {
+    flex: 1;
+    min-width: 104px;
+    padding: 14px 10px;
+    border: 1px solid rgba(94, 234, 212, 0.18);
+    border-radius: 10px;
+    background: rgba(9, 16, 27, 0.9);
+    text-align: center;
+  }
+
+  .node b {
+    display: block;
+    color: var(--teal);
+    font-family: var(--mono);
+    font-size: 10px;
+    letter-spacing: 0.12em;
+    margin-bottom: 5px;
+  }
+
+  .node span {
+    font-size: 13px;
+    color: var(--ink);
+  }
+
+  .node small {
+    display: block;
+    margin-top: 4px;
+    color: var(--dim);
+    font-size: 10px;
+    line-height: 1.5;
+  }
+
+  .arrow {
+    display: flex;
+    align-items: center;
+    color: rgba(94, 234, 212, 0.45);
+    font-family: var(--mono);
+    font-size: 15px;
+  }
+
+  .spine {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 14px;
+    padding-top: 14px;
+    border-top: 1px dashed rgba(255, 255, 255, 0.12);
+  }
+
+  .spine span {
+    padding: 5px 10px;
+    border-radius: 6px;
+    background: rgba(245, 166, 91, 0.07);
+    color: #d9c4ad;
+    font-family: var(--mono);
+    font-size: 10px;
+    letter-spacing: 0.04em;
+  }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    overflow: hidden;
+    font-size: 13px;
+  }
+
+  th, td {
+    padding: 11px 13px;
+    border-bottom: 1px solid var(--line);
+    text-align: left;
+    vertical-align: top;
+  }
+
+  th {
+    color: var(--muted);
+    background: rgba(255, 255, 255, 0.03);
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+
+  tr:last-child td { border-bottom: 0; }
+
+  td code, p code, li code {
+    padding: 2px 5px;
+    border-radius: 4px;
+    background: rgba(94, 234, 212, 0.08);
+    color: #bff8ef;
+    font-family: var(--mono);
+    font-size: 12px;
+  }
+
+  pre {
+    margin: 0;
+    padding: 16px 18px;
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    background: #070d17;
+    color: #cfe1f7;
+    overflow-x: auto;
+    font-family: var(--mono);
+    font-size: 12px;
+    line-height: 1.65;
+  }
+
+  .k { color: #7aa2f7; }
+  .s { color: #f5c79d; }
+  .c { color: #5f7188; }
+  .f { color: #5eead4; }
+
+  ul.clean {
+    margin: 10px 0 0;
+    padding-left: 18px;
+    color: var(--muted);
+    font-size: 13px;
+  }
+
+  ul.clean li { margin: 5px 0; }
+
+  .callout {
+    margin-top: 14px;
+    padding: 14px 16px;
+    border-left: 3px solid var(--amber);
+    border-radius: 0 10px 10px 0;
+    background: rgba(245, 166, 91, 0.06);
+    color: #d8c5b0;
+    font-size: 13px;
+    line-height: 1.8;
+  }
+
+  .callout.teal {
+    border-left-color: var(--teal);
+    background: rgba(94, 234, 212, 0.05);
+    color: #c8e9e4;
+  }
+
+  .roadmap {
+    display: grid;
+    gap: 0;
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    overflow: hidden;
+  }
+
+  .phase {
+    display: grid;
+    grid-template-columns: 120px 1fr;
+    gap: 16px;
+    padding: 16px 18px;
+    border-bottom: 1px solid var(--line);
+    background: rgba(14, 23, 38, 0.7);
+  }
+
+  .phase:last-child { border-bottom: 0; }
+
+  .phase .p-id {
+    color: var(--teal);
+    font-family: var(--mono);
+    font-size: 12px;
+    letter-spacing: 0.08em;
+  }
+
+  .phase h4 {
+    margin: 0 0 4px;
+    font-size: 14px;
+  }
+
+  .phase p {
+    margin: 0;
+    color: var(--muted);
+    font-size: 12px;
+    line-height: 1.7;
+  }
+
+  .tree {
+    margin: 0;
+    padding: 18px;
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    background: #070d17;
+    color: #b9cbe2;
+    font-family: var(--mono);
+    font-size: 12px;
+    line-height: 1.8;
+    white-space: pre;
+    overflow-x: auto;
+  }
+
+  .tree b { color: var(--teal); font-weight: 500; }
+
+  footer {
+    margin-top: 54px;
+    padding-top: 20px;
+    border-top: 1px solid var(--line);
+    color: var(--dim);
+    font-size: 11px;
+    line-height: 1.8;
+  }
+
+  .edit-hint {
+    display: inline-block;
+    margin-top: 8px;
+    color: var(--dim);
+    font-family: var(--mono);
+    font-size: 10px;
+  }
+
+  @media (max-width: 1050px) {
+    .shell { grid-template-columns: 1fr; }
+    .sidebar { position: static; height: auto; border-right: 0; border-bottom: 1px solid var(--line); }
+    nav { display: flex; flex-wrap: wrap; gap: 2px; }
+    nav a { border-left: 0; border-bottom: 2px solid transparent; }
+    main { padding: 30px 22px 70px; }
+    .grid-4, .grid-3 { grid-template-columns: 1fr 1fr; }
+  }
+
+  @media (max-width: 640px) {
+    .grid-2, .grid-3, .grid-4 { grid-template-columns: 1fr; }
+    .phase { grid-template-columns: 1fr; gap: 6px; }
+    h1 { font-size: 40px; }
+  }
+</style>
+</head>
+<body>
+<div class="shell">
+  <aside class="sidebar">
+    <div class="brand">MD / Framework<strong>市场动力学<br />研究框架</strong></div>
+    <p class="side-note">一个面向 A 股 / 美股、可插拔特征与模型、带模拟盘 testbench 的研究底座。</p>
+    <nav>
+      <a href="#goals">01 · 目标与边界</a>
+      <a href="#architecture">02 · 总体架构</a>
+      <a href="#markets">03 · 多市场抽象</a>
+      <a href="#data">04 · 数据层</a>
+      <a href="#features">05 · 特征平面</a>
+      <a href="#models">06 · 模型平面</a>
+      <a href="#portfolio">07 · 决策与组合</a>
+      <a href="#testbench">08 · 模拟盘 Testbench</a>
+      <a href="#interfaces">09 · 插件接口</a>
+      <a href="#layout">10 · 目录结构</a>
+      <a href="#roadmap">11 · 路线图</a>
+      <a href="#open">12 · 待定问题</a>
+    </nav>
+    <div class="side-foot">
+      v0.1 · 可直接编辑<br />
+      所有文案在 HTML 内；<br />
+      配色在 <code>:root</code>。
+    </div>
+  </aside>
+
+  <main>
+    <header class="hero">
+      <p class="eyebrow">Market Dynamics / Research Framework</p>
+      <h1>把市场当成<br />一个<em>可计算的动力系统</em></h1>
+      <p class="lede">
+        这个框架不预设某一种定价理论。它只规定“市场状态如何被描述、特征如何接入、模型如何预测、订单如何被模拟”，
+        让不同的市场数学模型可以并排比较、逐步替换。主要服务 A 股，同时兼容美股。
+      </p>
+      <div class="chips">
+        <span class="chip">A 股优先</span>
+        <span class="chip">美股兼容</span>
+        <span class="chip">特征插件化</span>
+        <span class="chip amber">模拟盘 Testbench</span>
+        <span class="chip amber">可复现实验</span>
+      </div>
+    </header>
+
+    <section id="goals">
+      <div class="sec-head"><span class="sec-num">01</span><h2>目标与边界</h2></div>
+      <p class="sec-desc">
+        核心目标不是“猜中某只股票明天涨跌”，而是建立一个能容纳你研究中的市场数学模型、并能在统一口径下做预测与实测的框架。
+      </p>
+      <div class="grid-4">
+        <div class="card"><span class="tag">Compatibility</span><h3>特征随时可加</h3><p>特征是一个带名字、版本、依赖的插件；注册后自动进入离线计算、在线推理和实验记录，不需要改主流程。</p></div>
+        <div class="card"><span class="tag">Multi-market</span><h3>一套抽象，两种制度</h3><p>标的、日历、交易规则、费用、数据源都通过适配器隔离；策略层不直接写死 T+1 或涨跌停。</p></div>
+        <div class="card"><span class="tag">Dynamics</span><h3>描述 + 预测</h3><p>既支持“解释市场状态如何演化”的模型，也支持“输出未来收益/波动/ regime”的预测模型。</p></div>
+        <div class="card"><span class="tag">Testbench</span><h3>模拟盘可实测</h3><p>事件驱动撮合、订单生命周期、滑点与费用、逐日盯市；同一套策略可接历史回放或实时模拟。</p></div>
+      </div>
+      <div class="callout teal">
+        <b>边界：</b>框架本身不提供投资建议，也不承诺预测能力；它提供的是“可验证的实验基础设施”。数据授权、交易所规则和合规要求由使用方负责。
+      </div>
+    </section>
+
+    <section id="architecture">
+      <div class="sec-head"><span class="sec-num">02</span><h2>总体架构</h2></div>
+      <p class="sec-desc">
+        一条主链路：数据进来，先标准化成“市场状态”，再计算特征，交给模型，形成目标仓位，最后进入模拟盘。所有层通过统一契约通信，不互相依赖具体实现。
+      </p>
+      <div class="diagram">
+        <div class="pipeline">
+          <div class="node"><b>01</b><span>数据源</span><small>行情 / 基本面 / 公告 / 宏观</small></div>
+          <div class="arrow">→</div>
+          <div class="node"><b>02</b><span>接入与标准化</span><small>适配器 · 原始层 · 实体主数据</small></div>
+          <div class="arrow">→</div>
+          <div class="node"><b>03</b><span>特征平面</span><small>注册表 · DAG · 版本 · PIT</small></div>
+          <div class="arrow">→</div>
+          <div class="node"><b>04</b><span>模型平面</span><small>拟合 · 预测 · 集成 · 不确定度</small></div>
+          <div class="arrow">→</div>
+          <div class="node"><b>05</b><span>决策与组合</span><small>信号 · 权重 · 风控 · 规则</small></div>
+          <div class="arrow">→</div>
+          <div class="node"><b>06</b><span>模拟盘</span><small>撮合 · 账本 · 成本 · 指标</small></div>
+        </div>
+        <div class="spine">
+          <span>统一契约</span><span>事件总线</span><span>版本化存储</span><span>Point-in-Time</span><span>实验追踪</span><span>监控与告警</span>
+        </div>
+      </div>
+      <div class="grid-2" style="margin-top:14px">
+        <div class="card">
+          <h3>两条时间线</h3>
+          <p><b>研究线</b>：历史数据 → 特征 → 训练 → 回测；强调可复现、可对比。<br />
+          <b>运行线</b>：实时行情 → 在线特征 → 模型推理 → 模拟订单；强调低延迟、状态一致。</p>
+        </div>
+        <div class="card">
+          <h3>一条硬约束</h3>
+          <p>离线与在线必须使用<b>同一份特征定义、同一套市场规则、同一个模型版本</b>；否则回测和模拟盘会给出两套结果，实验就失去意义。</p>
+        </div>
+      </div>
+    </section>
+
+    <section id="markets">
+      <div class="sec-head"><span class="sec-num">03</span><h2>多市场抽象</h2></div>
+      <p class="sec-desc">
+        不把“市场”写成一个字符串，而是拆成一组可替换的规则对象：交易制度、日历、费用、最小单位、数据源。策略只面对统一接口。
+      </p>
+      <table>
+        <thead><tr><th>维度</th><th>A 股</th><th>美股</th><th>框架中的位置</th></tr></thead>
+        <tbody>
+          <tr><td>交易制度</td><td>T+1；涨跌停（主板 ±10%，创业板/科创板 ±20%）</td><td>T+0；无涨跌停，有 LULD 熔断</td><td><code>MarketRules</code></td></tr>
+          <tr><td>最小单位</td><td>100 股一手；卖出可零股</td><td>1 股；部分券商支持碎股</td><td><code>MarketRules.lot_size</code></td></tr>
+          <tr><td>费用</td><td>佣金 + 印花税（卖出）+ 过户费</td><td>佣金 + SEC/TAF 等</td><td><code>FeeModel</code></td></tr>
+          <tr><td>交易时段</td><td>09:30–11:30 / 13:00–15:00，Asia/Shanghai</td><td>09:30–16:00，America/New_York；盘前盘后</td><td><code>TradingCalendar</code></td></tr>
+          <tr><td>数据源</td><td>交易所公开数据、Tushare/AkShare、券商 API</td><td>Polygon、Yahoo、Alpha Vantage、FRED</td><td><code>DataAdapter</code></td></tr>
+          <tr><td>公司行为</td><td>分红、送转、停复牌</td><td>拆股、分红、并购</td><td><code>CorporateActions</code></td></tr>
+        </tbody>
+      </table>
+      <div class="callout">
+        关键设计：<b>策略不直接判断“今天能不能买”</b>。它只输出目标权重，由 <code>MarketRules</code> 和 <code>RiskModel</code> 决定是否可执行、拆成多少手、扣多少费用。
+      </div>
+    </section>
+
+    <section id="data">
+      <div class="sec-head"><span class="sec-num">04</span><h2>数据层</h2></div>
+      <p class="sec-desc">原始数据不可变，标准化数据可重放；所有表都带时间戳和版本，确保“当时能看到什么”可以被还原。</p>
+      <div class="grid-3">
+        <div class="card"><span class="tag">Ingest</span><h3>接入适配器</h3><p>每个市场/数据源一个 adapter，负责拉取、限速、重试、原始落盘；统一输出 <code>Bar</code>、<code>Quote</code>、<code>Fundamental</code> 等事件。</p></div>
+        <div class="card"><span class="tag">Normalize</span><h3>标准化与主数据</h3><p>统一代码、时区、货币、复权因子、交易日历；处理更名、退市、拆并股，避免幸存者偏差。</p></div>
+        <div class="card"><span class="tag">Quality</span><h3>质量与血缘</h3><p>缺失、重复、跳变、延迟、跨源不一致；每条记录可追溯到源文件与抓取批次。</p></div>
+      </div>
+      <pre style="margin-top:14px"><span class="c">-- 统一事件形态（示意）</span>
+Bar(
+  market      = <span class="s">"CN"</span> | <span class="s">"US"</span>,
+  symbol      = <span class="s">"600519.SH"</span>,
+  ts_utc      = <span class="s">"2026-12-06T01:30:00Z"</span>,
+  freq        = <span class="s">"1m"</span> | <span class="s">"1d"</span>,
+  open, high, low, close, volume, amount,
+  adj_factor  = <span class="f">1.0</span>,
+  source      = <span class="s">"tushare"</span>,
+  ingested_at = ...
+)</pre>
+      <div class="callout teal">
+        存储建议：原始层用 Parquet/JSONL 按 <code>market/source/date</code> 分区；研究查询用 DuckDB；数据量上来后再换 ClickHouse/TimescaleDB。不要用 CSV 当生产库。
+      </div>
+    </section>
+
+    <section id="features">
+      <div class="sec-head"><span class="sec-num">05</span><h2>特征平面</h2></div>
+      <p class="sec-desc">这是“兼容性”的核心：任何新特征都只是一个实现 <code>Feature</code> 协议的插件，注册后自动接入离线与在线两条链路。</p>
+      <div class="grid-2">
+        <div class="card">
+          <h3>特征注册表</h3>
+          <p>每个特征声明：名字、版本、所需输入、参数、窗口、市场适用范围、是否需要 PIT 对齐。注册表负责依赖排序、缓存 key 和实验记录。</p>
+        </div>
+        <div class="card">
+          <h3>特征 DAG</h3>
+            <p>特征可以依赖其它特征（如“波动率”依赖“收益率”）。DAG 保证只算一次、可增量更新、可单独回放某一段。</p>
+        </div>
+      </div>
+      <table style="margin-top:14px">
+        <thead><tr><th>组</th><th>示例</th><th>用途</th></tr></thead>
+        <tbody>
+          <tr><td>价格/收益</td><td>多周期收益、动量、反转</td><td>趋势与均值回归</td></tr>
+          <tr><td>波动</td><td>已实现波动、GARCH、ATR</td><td>风险与 regime</td></tr>
+          <tr><td>量价/微观</td><td>换手、买卖不平衡、价差、深度</td><td>订单流与流动性</td></tr>
+          <tr><td>横截面</td><td>行业中性化、排名、离散度</td><td>选股与风格</td></tr>
+          <tr><td>宏观/事件</td><td>利率、CPI、公告情绪、北向</td><td>环境与冲击</td></tr>
+        </tbody>
+      </table>
+      <div class="callout">
+        <b>PIT（Point-in-Time）是硬要求：</b>财报、公告、宏观数据必须按“当时可得”的时间对齐；否则回测会用未来信息，结果再漂亮也不可信。
+      </div>
+    </section>
+
+    <section id="models">
+      <div class="sec-head"><span class="sec-num">06</span><h2>模型平面</h2></div>
+      <p class="sec-desc">模型不直接输出“买/卖”，而是输出对市场状态的描述或预测；由决策层把预测转成仓位。</p>
+      <div class="grid-3">
+        <div class="card"><span class="tag">Describe</span><h3>描述型</h3><p>状态空间、VAR/VECM、HMM regime、Hawkes、网络/lead-lag。目标是解释“市场现在处于什么状态”。</p></div>
+        <div class="card"><span class="tag">Predict</span><h3>预测型</h3><p>收益/波动/方向/分位数；GBDT、时序 Transformer、概率校准、集成。输出必须带时间尺度和不确定度。</p></div>
+        <div class="card"><span class="tag">Adapt</span><h3>在线更新</h3><p>滚动重训、增量学习、漂移检测；模型版本与特征版本绑定，任何预测都能回溯到“哪一版模型 + 哪一版特征”。</p></div>
+      </div>
+      <pre style="margin-top:14px"><span class="c"># 统一模型契约（示意）</span>
+<span class="k">class</span> <span class="f">MarketModel</span>(Protocol):
+    name: str
+    version: str
+    horizon: str          <span class="c"># 1d / 5d / 1m ...</span>
+    target: str           <span class="c"># return / vol / regime</span>
+
+    <span class="k">def</span> <span class="f">fit</span>(self, dataset: Dataset) -> <span class="s">"MarketModel"</span>: ...
+    <span class="k">def</span> <span class="f">predict</span>(self, state: MarketState) -> Prediction: ...
+    <span class="k">def</span> <span class="f">save</span>(self, path: Path) -> <span class="k">None</span>: ...
+    <span class="k">def</span> <span class="f">load</span>(self, path: Path) -> <span class="s">"MarketModel"</span>: ...</pre>
+      <div class="callout teal">
+        不要把“模型”与“策略”混在一起：模型只回答“市场会怎样”，策略回答“因此我该怎么下注”。分开后，同一个模型可以被多个策略复用，同一个策略也能换模型做消融。
+      </div>
+    </section>
+
+    <section id="portfolio">
+      <div class="sec-head"><span class="sec-num">07</span><h2>决策与组合</h2></div>
+      <p class="sec-desc">从预测到订单之间，必须经过风险约束和市场规则，否则回测里会出现“买在涨停板”“卖出超过持仓”这类假收益。</p>
+      <div class="grid-2">
+        <div class="card"><h3>信号 → 目标权重</h3><p>按预测强度、置信度、波动率目标分配权重；支持多空、行业中性、单票上限、换手惩罚。</p></div>
+        <div class="card"><h3>风控闸门</h3><p>最大回撤、单日亏损、集中度、流动性约束、相关性约束；触发后降仓或冻结。</p></div>
+        <div class="card"><h3>市场规则</h3><p>T+1 可卖数量、涨跌停不可成交、最小手数、停牌、ST 限制；由 <code>MarketRules</code> 统一裁决。</p></div>
+        <div class="card"><h3>订单生成</h3><p>目标权重 → 目标股数 → 差额订单；支持限价/市价、TWAP/VWAP 切片、最小变动价位。</p></div>
+      </div>
+    </section>
+
+    <section id="testbench">
+      <div class="sec-head"><span class="sec-num">08</span><h2>模拟盘 Testbench</h2></div>
+      <p class="sec-desc">这是框架的“实测”部分：同一套策略，既能跑历史事件回放，也能接实时行情做 paper trading。</p>
+      <div class="grid-3">
+        <div class="card"><span class="tag">Event</span><h3>事件驱动</h3><p>行情、订单、成交、定时器都是事件；按时间戳排序，保证因果顺序；支持暂停、快进、逐事件调试。</p></div>
+        <div class="card"><span class="tag">Match</span><h3>撮合与成本</h3><p>模拟盘口/均价成交、滑点、手续费、印花税、冲击成本；可切换“理想成交”和“保守成交”。</p></div>
+        <div class="card"><span class="tag">Ledger</span><h3>账本与指标</h3><p>现金、持仓、可用数量、逐日盯市；输出净值、回撤、Sharpe、换手、暴露、归因。</p></div>
+      </div>
+      <pre style="margin-top:14px"><span class="c"># 一次模拟盘运行</span>
+sim = Simulator(
+    market=<span class="s">"CN"</span>,
+    calendar=CNCalendar(),
+    rules=ChinaARules(),
+    broker=PaperBroker(fill=<span class="s">"next_open"</span>, slippage_bps=<span class="f">5</span>),
+    costs=ChinaFeeModel(),
+)
+sim.run(strategy=MyStrategy(), data=replay, start=<span class="s">"2024-01-01"</span>, end=<span class="s">"2025-12-31"</span>)
+print(sim.metrics())</pre>
+      <div class="callout">
+        模拟盘必须和实盘用<b>同一套订单接口</b>。将来接券商 API 时，只替换 <code>Broker</code> 实现，策略和风控不改。
+      </div>
+    </section>
+
+    <section id="interfaces">
+      <div class="sec-head"><span class="sec-num">09</span><h2>插件接口</h2></div>
+      <p class="sec-desc">框架的扩展点只有这几个协议；新增市场、特征、模型、券商，都实现对应接口即可。</p>
+      <pre><span class="k">from</span> typing <span class="k">import</span> Protocol, Iterable
+
+<span class="k">class</span> <span class="f">DataAdapter</span>(Protocol):
+    market: str
+    <span class="k">def</span> <span class="f">history</span>(self, symbols, start, end, freq) -> Iterable[Bar]: ...
+    <span class="k">def</span> <span class="f">stream</span>(self, symbols) -> Iterable[Event]: ...
+
+<span class="k">class</span> <span class="f">Feature</span>(Protocol):
+    name: str
+    version: str
+    inputs: tuple[str, ...]
+    <span class="k">def</span> <span class="f">compute</span>(self, ctx: FeatureContext) -> FeatureFrame: ...
+
+<span class="k">class</span> <span class="f">MarketModel</span>(Protocol):
+    name: str
+    version: str
+    <span class="k">def</span> <span class="f">fit</span>(self, dataset: Dataset) -> <span class="s">"MarketModel"</span>: ...
+    <span class="k">def</span> <span class="f">predict</span>(self, state: MarketState) -> Prediction: ...
+
+<span class="k">class</span> <span class="f">Strategy</span>(Protocol):
+    <span class="k">def</span> <span class="f">on_event</span>(self, event: Event, ctx: StrategyContext) -> list[OrderIntent]: ...
+
+<span class="k">class</span> <span class="f">Broker</span>(Protocol):
+    <span class="k">def</span> <span class="f">submit</span>(self, order: Order) -> OrderId: ...
+    <span class="k">def</span> <span class="f">cancel</span>(self, order_id: OrderId) -> <span class="k">None</span>: ...
+    <span class="k">def</span> <span class="f">fills</span>(self) -> Iterable[Fill]: ...</pre>
+    </section>
+
+    <section id="layout">
+      <div class="sec-head"><span class="sec-num">10</span><h2>建议目录结构</h2></div>
+      <p class="sec-desc">这是“方案版”目录，不要求一次建全；先跑通一条 market → feature → model → sim 的最小闭环。</p>
+      <div class="tree"><b>market-dynamics-framework/</b>
+├─ index.html               <span class="c"># 本页：架构说明</span>
+├─ README.md                <span class="c"># 方案与快速开始</span>
+├─ docs/
+│  ├─ architecture.md       <span class="c"># 设计细节</span>
+│  ├─ interfaces.md         <span class="c"># 协议与数据契约</span>
+│  └─ roadmap.md
+├─ config/
+│  └─ markets.example.yaml  <span class="c"># 市场/数据源/规则配置</span>
+├─ src/
+│  ├─ interfaces.py         <span class="c"># Protocol 定义</span>
+│  ├─ data/                 <span class="c"># adapters, normalize, quality</span>
+│  ├─ features/             <span class="c"># 特征插件</span>
+│  ├─ models/               <span class="c"># 模型插件</span>
+│  ├─ portfolio/            <span class="c"># sizing, risk, rules</span>
+│  └─ sim/                  <span class="c"># event loop, broker, ledger</span>
+└─ examples/
+   ├─ feature_momentum.py
+   └─ model_baseline.py</div>
+      <p class="edit-hint">修改建议：先改本页文案；再按目录补文件；接口名可以换，但不要让层与层直接互相 import 具体实现。</p>
+    </section>
+
+    <section id="roadmap">
+      <div class="sec-head"><span class="sec-num">11</span><h2>路线图</h2></div>
+      <p class="sec-desc">先窄后宽：先用 A 股日线跑通闭环，再扩频率、扩市场、扩模型。</p>
+      <div class="roadmap">
+        <div class="phase"><div class="p-id">P0 · 1 周</div><div><h4>契约先定</h4><p>定 Bar/Quote/Feature/Prediction/Order 的数据契约；确定 A 股与美股的规则差异表；选定 1 个数据源。</p></div></div>
+        <div class="phase"><div class="p-id">P1 · 2 周</div><div><h4>最小数据闭环</h4><p>A 股日线 + 交易日历 + 复权 + 基础特征（收益、波动、换手），落 Parquet/DuckDB；美股先用日线做第二适配器。</p></div></div>
+        <div class="phase"><div class="p-id">P2 · 2 周</div><div><h4>特征注册表</h4><p>实现 Feature 协议、依赖 DAG、PIT 对齐、离线/在线同源；接入 5–10 个特征做基准。</p></div></div>
+        <div class="phase"><div class="p-id">P3 · 2–3 周</div><div><h4>模型与回测</h4><p>接入 1 个描述型（HMM/状态空间）+ 1 个预测型（GBDT）模型；向量化回测 + walk-forward。</p></div></div>
+        <div class="phase"><div class="p-id">P4 · 2–3 周</div><div><h4>模拟盘</h4><p>事件驱动撮合、PaperBroker、费用/滑点、账本与指标；历史回放与实时模拟共用接口。</p></div></div>
+        <div class="phase"><div class="p-id">P5 · 持续</div><div><h4>多市场与实时</h4><p>分钟线/L2、在线推理、漂移监控、模型集成；按研究需要逐步加，不一次性铺开。</p></div></div>
+      </div>
+    </section>
+
+    <section id="open">
+      <div class="sec-head"><span class="sec-num">12</span><h2>待定问题</h2></div>
+      <p class="sec-desc">这几个问题会直接改变架构取舍，建议先定下来，再决定第一版代码。</p>
+      <table>
+        <thead><tr><th>问题</th><th>为什么重要</th><th>可选方向</th></tr></thead>
+        <tbody>
+          <tr><td>预测目标是什么？</td><td>决定标签、损失函数和评估口径</td><td>收益 / 波动 / 方向 / regime / 横截面排序</td></tr>
+          <tr><td>最低频率？</td><td>决定实时链路与存储成本</td><td>日线 → 分钟 → L2 逐笔</td></tr>
+          <tr><td>A 股与美股是否同一策略？</td><td>决定规则抽象与特征中性化</td><td>统一策略 + 市场适配 / 分市场策略</td></tr>
+          <tr><td>数据预算？</td><td>决定用免费源还是授权源</td><td>免费先跑通 / 直接上商用数据</td></tr>
+          <tr><td>研究还是实盘？</td><td>决定工程强度与合规要求</td><td>研究原型 / 模拟盘 / 小资金实盘</td></tr>
+        </tbody>
+      </table>
+      <div class="callout teal" style="margin-top:16px">
+        本页是“可修改的方案”，不是最终定稿。改完文案后，建议把 P0 的五个契约先定成代码，再开始堆特征。
+      </div>
+    </section>
+
+    <footer>
+      Market Dynamics Framework · v0.1 · 本页为本地静态 HTML，无外部依赖。<br />
+      本框架用于研究与模拟，不构成投资建议；数据使用请遵守来源授权与交易所规则。
+    </footer>
+  </main>
+</div>
+</body>
+</html>

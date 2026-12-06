@@ -1,0 +1,59 @@
+# 市场规则与数据源示例配置
+# 注意：仅为结构示例，具体费率/涨跌停/交易规则以交易所与券商为准。
+
+markets:
+  CN:
+    name: 中国 A 股
+    timezone: Asia/Shanghai
+    currency: CNY
+    calendar: cn_exchange
+    rules:
+      t_plus: 1
+      lot_size: 100
+      price_limit:
+        main: 0.10
+        star: 0.20
+        bj: 0.30
+      short_selling: false
+      call_auction: ["09:15-09:25", "14:57-15:00"]
+    costs:
+      commission_bps: 2.5
+      min_commission: 5.0
+      stamp_duty_bps: 5.0      # 卖出
+      transfer_fee_bps: 0.1
+    sources:
+      - id: tushare
+        kind: daily
+        note: 需要 token
+      - id: akshare
+        kind: reference
+      - id: exchange_public
+        kind: announcement
+
+  US:
+    name: 美国股票
+    timezone: America/New_York
+    currency: USD
+    calendar: us_exchange
+    rules:
+      t_plus: 0
+      lot_size: 1
+      price_limit: null
+      short_selling: true
+      pdt: true                # 日内交易者限制，按账户净值判断
+      sessions:
+        pre: "04:00-09:30"
+        regular: "09:30-16:00"
+        post: "16:00-20:00"
+    costs:
+      commission_bps: 0.0
+      sec_fee_bps: 0.00278     # 卖出侧，示例值
+      taf_fee_per_share: 0.000166
+    sources:
+      - id: polygon
+        kind: daily_and_minute
+        note: 需要 API key
+      - id: yahoo
+        kind: daily
+      - id: fred
+        kind: macro
