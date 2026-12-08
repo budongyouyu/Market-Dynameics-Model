@@ -1,0 +1,8 @@
+__pycache__/
+*.pyc
+market-data-pipeline/data/
+market-data-pipeline/reports/*.pdf
+market-data-pipeline/reports/*.png
+market-data-pipeline/reports/*.html
+market-data-pipeline/reports/run.out
+market-data-pipeline/reports/run.err
